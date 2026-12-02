@@ -18,6 +18,12 @@
  *
  * If you change this code later: Deploy -> Manage deployments -> pencil icon ->
  * Version: "New version" -> Deploy. (That keeps the same URL.)
+ *
+ * GUEST GALLERY: GET <web app URL>?action=list returns the uploaded photos/videos
+ * for the "From Our Guests" tab on gallery/. The first call makes the upload
+ * folder viewable by anyone with the link (needed so the site can show them).
+ * To hide a photo from the site: delete it, or move it into a sub-folder named
+ * "Hidden" inside the upload folder. Changes show up within CACHE_SECONDS.
  */
 
 const FOLDER_NAME = "Wedding Guest Uploads";
@@ -31,8 +37,64 @@ const MAX_BYTES = 36 * 1024 * 1024;
 const OK_EXT = ["jpg", "jpeg", "png", "heic", "heif", "webp", "gif", "tif", "tiff", "dng",
                 "mp4", "mov", "m4v", "3gp", "avi", "webm"];
 
-function doGet() {
+// How long the guest-photo list is cached (an upload clears it immediately).
+const CACHE_SECONDS = 300;
+const HIDDEN_FOLDER = "hidden";
+
+function doGet(e) {
+  const action = e && e.parameter && e.parameter.action;
+  if (action === "list") {
+    try {
+      return json_({ ok: true, photos: listPhotos_() });
+    } catch (err) {
+      return json_({ ok: false, error: String(err && err.message || err) });
+    }
+  }
   return json_({ ok: true, service: "wedding-uploads", folder: rootFolder_().getName() });
+}
+
+function listPhotos_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get("list");
+  if (hit) return JSON.parse(hit);
+
+  const root = rootFolder_();
+  ensurePublic_(root);
+  const out = [];
+  collect_(root, "", out);
+  const folders = root.getFolders();
+  while (folders.hasNext()) {
+    const f = folders.next();
+    if (f.getName().trim().toLowerCase() === HIDDEN_FOLDER || f.isTrashed()) continue;
+    collect_(f, f.getName(), out);
+  }
+  out.sort(function (a, b) { return b.t - a.t; }); // newest first
+
+  const text = JSON.stringify(out);
+  try { cache.put("list", text, CACHE_SECONDS); } catch (err) { /* >100KB: skip caching */ }
+  return out;
+}
+
+function collect_(folder, guest, out) {
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    const file = files.next();
+    if (file.isTrashed()) continue;
+    const type = file.getMimeType() || "";
+    const isVideo = type.indexOf("video/") === 0;
+    if (!isVideo && type.indexOf("image/") !== 0) continue;
+    out.push({ id: file.getId(), by: guest, video: isVideo, t: file.getDateCreated().getTime() });
+  }
+}
+
+// Files inherit link sharing from the folder, so this covers past and future uploads.
+function ensurePublic_(folder) {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty("publicFolder") === folder.getId()) return;
+  if (folder.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) {
+    folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  }
+  props.setProperty("publicFolder", folder.getId());
 }
 
 function doPost(e) {
@@ -55,6 +117,7 @@ function doPost(e) {
     const folder = guestFolder_(guest);
     const blob = Utilities.newBlob(bytes, type || "application/octet-stream", guest + " - " + filename);
     const file = folder.createFile(blob);
+    CacheService.getScriptCache().remove("list");
     return json_({ ok: true, id: file.getId() });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });

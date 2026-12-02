@@ -303,6 +303,55 @@ h1, h2, h3 {
 }
 .gallery-empty img { width: min(420px, 80%); margin: 0 auto 24px; border-radius: 16px; }
 
+/* Gallery tabs: "Our Photos" / "From Our Guests" */
+.gallery-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 auto 2rem;
+  padding: 5px;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--linen);
+  border-radius: 999px;
+}
+.gallery-tabs [role=tab] {
+  font-family: var(--heading);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 22px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.gallery-tabs [role=tab]:hover { color: var(--ink); }
+.gallery-tabs [role=tab][aria-selected="true"] { background: var(--accent); color: #fff; }
+.gallery-tabs [role=tab]:focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .gallery-tabs [role=tab] { font-size: 0.95rem; padding: 9px 14px; }
+}
+[role=tabpanel][hidden] { display: none; }
+
+.guest-intro { text-align: center; margin-top: -0.5rem; }
+.gallery-status { text-align: center; color: var(--ink-soft); font-style: italic; }
+
+/* video tiles in the guest grid */
+.gallery-grid button.is-video { position: relative; }
+.gallery-grid button.is-video::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 54px; height: 54px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(30, 34, 34, 0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center / 26px no-repeat;
+  pointer-events: none;
+}
+.video-placeholder { display: block; aspect-ratio: 16 / 9; background: var(--ink-soft); }
+
 /* Lightbox */
 .lightbox {
   position: fixed;
@@ -321,6 +370,14 @@ h1, h2, h3 {
   border-radius: 6px;
   box-shadow: 0 10px 40px rgba(0,0,0,0.4);
 }
+.lightbox iframe {
+  width: min(92vw, calc(80vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 6px;
+  background: #000;
+}
+.lightbox [hidden] { display: none; }
 .lightbox button {
   position: absolute;
   background: rgba(255,255,255,0.12);

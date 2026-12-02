@@ -35,12 +35,33 @@
     </section>
 
     <section class="section">
-      <div class="gallery-grid" id="gallery"></div>
+      <div class="gallery-tabs" role="tablist" aria-label="Photo galleries">
+        <button type="button" role="tab" id="tab-ours" aria-controls="ours-panel" aria-selected="true">Our Photos</button>
+        <button type="button" role="tab" id="tab-guests" aria-controls="guest-panel" aria-selected="false" tabindex="-1">From Our Guests</button>
+      </div>
 
-      <div class="gallery-empty" id="gallery-empty" hidden>
-        <img src="../images/vineyard.jpg" alt="Watercolour of a vineyard">
-        <h2>Photos coming soon</h2>
-        <p class="lede">We&rsquo;re gathering our favourite moments from the day. Check back shortly!</p>
+      <div role="tabpanel" id="ours-panel" aria-labelledby="tab-ours">
+        <div class="gallery-grid" id="gallery"></div>
+
+        <div class="gallery-empty" id="gallery-empty" hidden>
+          <img src="../images/vineyard.jpg" alt="Watercolour of a vineyard">
+          <h2>Photos coming soon</h2>
+          <p class="lede">We&rsquo;re gathering our favourite moments from the day. Check back shortly!</p>
+        </div>
+      </div>
+
+      <!-- data-endpoint: same Apps Script web app URL as share/index.html (data-upload-endpoint) -->
+      <div role="tabpanel" id="guest-panel" aria-labelledby="tab-guests" hidden
+           data-endpoint="https://script.google.com/macros/s/AKfycbyPn1V9S7wRWd5DOvDQGQLo6Y5jXqpfNjWGPG3gUBvnqeu_yZgQraKcKPTBtxVKpx7Jyw/exec">
+        <p class="lede guest-intro">The day through our guests&rsquo; eyes &mdash; thank you for sharing!</p>
+        <p class="gallery-status" id="guest-status" role="status" hidden></p>
+        <div class="gallery-grid" id="guest-gallery"></div>
+
+        <div class="gallery-empty" id="guest-empty" hidden>
+          <img src="../images/vineyard.jpg" alt="Watercolour of a vineyard">
+          <h2>No guest photos yet</h2>
+          <p class="lede">Be the first to share your photos from the day!</p>
+        </div>
       </div>
 
       <hr class="rule">
@@ -53,7 +74,8 @@
   </main>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <img alt="">
+    <img alt="" referrerpolicy="no-referrer">
+    <iframe title="Video player" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
     <button class="lb-close" aria-label="Close">&times;</button>
     <button class="lb-prev" aria-label="Previous photo">&#8249;</button>
     <button class="lb-next" aria-label="Next photo">&#8250;</button>
@@ -67,6 +89,6 @@
 
   <script src="../js/site.js"></script>
   <script src="photos.js"></script>
-  <script src="../js/gallery.js"></script>
+  <script src="../js/gallery.js?v=4"></script>
 </body>
 </html>
